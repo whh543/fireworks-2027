@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 朋友圈电影级烟花大片生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: #03050e;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 14px;
+    }
+    .stage-wrap {
+      position: relative;
+      height: min(82vh, 760px);
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(248, 225, 160, 0.25);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), 0 0 40px rgba(248, 225, 160, 0.08);
+      background: #050816;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 520px;
+    }
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-gold {
+      border: none;
+      color: #1c1917;
+      background: linear-gradient(135deg, #fde68a 0%, #f5c97a 100%);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(248, 225, 160, 0.28);
+      color: #f8fafc;
+    }
+    .status {
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.7);
+      text-align: center;
+    }
+    body.clean-mode {
+      padding: 0;
+      background: #050816;
+    }
+    body.clean-mode .controls,
+    body.clean-mode .status {
+      display: none;
+    }
+    body.clean-mode .stage-wrap {
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn" class="btn-ghost" type="button">▶ 重播 14 秒大片</button>
+    <button id="recordBtn" class="btn-gold" type="button">🎬 一键录制并导出视频</button>
+    <button id="cleanBtn" class="btn-ghost" type="button">📱 纯净全屏（点画面退出）</button>
+  </div>
+  <div class="status" id="statusText">
+    9:16 竖屏电影感编排：3 秒倒数 → 粒子拼字「2027」→ 香槟金垂柳烟花雨
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const playBtn = document.getElementById('playBtn');
+      const recordBtn = document.getElementById('recordBtn');
+      const cleanBtn = document.getElementById('cleanBtn');
+      const statusText = document.getElementById('statusText');
+
+      const W = 720;
+      const H = 1280;
+      const DURATION = 14000;
+
+      const PALETTES = [
+        ['#fffbeb', '#fde68a', '#fbbf24', '#f59e0b'], // 香槟金
+        ['#f8fafc', '#bfdbfe', '#93c5fd', '#60a5fa'], // 冰雾蓝
+        ['#fff1f2', '#fbcfe8', '#fda4af', '#fde68a']  // 玫瑰金
+      ];
+
+      // 采样 2027 点阵
+      function sampleText(text, size) {
+        const off = document.createElement('canvas');
+        off.width = 600;
+        off.height = 240;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#fff';
+        octx.font = `700 ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillText(text, 300, 120);
+        const data = octx.getImageData(0, 0, 600, 240).data;
+        const pts = [];
+        for (let y = 0; y < 240; y += 6) {
+          for (let x = 0; x < 600; x += 6) {
+            if (data[(y * 600 + x) * 4 + 3] > 140) {
+              pts.push({ x: x - 300, y: y - 120 });
+            }
+          }
+        }
+        return pts;
+      }
+      const PTS_2027 = sampleText('2027', 160);
+
+      // 星星
+      const stars = Array.from({ length: 140 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.85,
+        r: Math.random() * 1.8 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025
+      }));
+
+      let rockets = [];
+      let particles = [];
+      let meteors = [];
+      let startTime = 0;
+      let firedEvents = new Set();
+
+      // Web Audio（同时输出给扬声器与录制流）
+      let audioCtx = null;
+      let audioDest = null;
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            audioCtx = new AC();
+            audioDest = audioCtx.createMediaStreamDestination();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playBurst(big = false) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const dur = big ? 0.72 : 0.45;
+        const len = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, big ? 1.65 : 2.1);
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(big ? 1050 : 780, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(big ? 0.2 : 0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(audioCtx.destination);
+        if (audioDest) g.connect(audioDest);
+        src.start(now);
+      }
+
+      function launch(tx, ty, type = 'willow', palIdx = 0, frames = 28) {
+        const startX = tx + (Math.random() - 0.5) * 80;
+        const palette = PALETTES[palIdx % PALETTES.length];
+        rockets.push({
+          x: startX, y: H + 12,
+          vx: (tx - startX) / frames,
+          vy: (ty - (H + 12)) / frames,
+          frames, palette, type, trail: []
+        });
+      }
+
+      function burst(r) {
+        const { x, y, palette, type } = r;
+        const pick = () => palette[Math.floor(Math.random() * palette.length)];
+
+        if (type === '2027') {
+          playBurst(true);
+          for (const pt of PTS_2027) {
+            particles.push({
+              x: W / 2 + (Math.random() - 0.5) * 20,
+              y: H * 0.40 + (Math.random() - 0.5) * 20,
+              tx: W / 2 + pt.x * 1.05,
+              ty: H * 0.40 + pt.y * 1.05,
+              vx: 0, vy: 0,
+              morph: true,
+              hold: 105 + Math.random() * 25,
+              alpha: 1, decay: 0.011 + Math.random() * 0.005,
+              color: Math.random() < 0.72 ? '#fde68a' : '#ffffff',
+              size: 2.8 + Math.random() * 1.0,
+              gravity: 0.03, drag: 0.965, twinkle: true
+            });
+          }
+          return;
+        }
+
+        playBurst(type === 'willow' || type === 'doubleRing');
+
+        if (type === 'willow') {
+          for (let i = 0; i < 95; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 1.8 + Math.random() * 6.2;
+            particles.push({
+              x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8,
+              alpha: 1, decay: 0.008 + Math.random() * 0.004,
+              color: i % 5 === 0 ? '#ffffff' : '#fde68a',
+              size: 2.4 + Math.random() * 1.0,
+              gravity: 0.09, drag: 0.976, twinkle: true
+            });
+          }
+          return;
+        }
+
+        if (type === 'doubleRing') {
+          for (let i = 0; i < 72; i++) {
+            const a = (i / 72) * Math.PI * 2;
+            const sp = 5.4 + Math.random() * 0.9;
+            particles.push({
+              x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+              alpha: 1, decay: 0.012 + Math.random() * 0.005,
+              color: palette[1], size: 2.6, gravity: 0.055, drag: 0.964, twinkle: true
+            });
+          }
+          for (let i = 0; i < 36; i++) {
+            const a = (i / 36) * Math.PI * 2;
+            const sp = 2.8 + Math.random() * 0.4;
+            particles.push({
+              x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+              alpha: 1, decay: 0.014 + Math.random() * 0.005,
+              color: palette[2], size: 2.2, gravity: 0.05, drag: 0.964, twinkle: false
+            });
+          }
+          return;
+        }
+
+        for (let i = 0; i < 85; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.6 + Math.random() * 5.8;
+          particles.push({
+            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            alpha: 1, decay: 0.012 + Math.random() * 0.006,
+            color: pick(), size: 2.3 + Math.random() * 1.1,
+            gravity: 0.065, drag: 0.965, twinkle: Math.random() < 0.5
+          });
+        }
+      }
+
+      // 14 秒电影级时间轴编排
+      const TIMELINE = [
+        [200,  () => { meteors.push({ x: 640, y: 150, vx: -9, vy: 3.6, life: 1 }); }],
+        [600,  () => launch(180, 420, 'chrysanthemum', 1, 28)],
+        [1600, () => launch(540, 380, 'chrysanthemum', 0, 28)],
+        [2550, () => launch(360, 510, '2027', 0, 24)],
+        [2800, () => {
+          launch(160, 310, 'willow', 0, 24);
+          launch(560, 310, 'willow', 0, 24);
+        }],
+        [3350, () => {
+          launch(240, 230, 'doubleRing', 1, 26);
+          launch(480, 230, 'doubleRing', 2, 26);
+        }],
+        [4500, () => launch(360, 260, 'willow', 0, 26)],
+        [5200, () => {
+          launch(150, 360, 'doubleRing', 1, 24);
+          launch(570, 360, 'doubleRing', 0, 24);
+        }],
+        [6100, () => launch(280, 290, 'willow', 0, 26)],
+        [6600, () => launch(460, 320, 'willow', 2, 26)],
+        [7400, () => {
+          launch(170, 240, 'chrysanthemum', 1, 24);
+          launch(360, 200, 'willow', 0, 26);
+          launch(550, 240, 'chrysanthemum', 2, 24);
+        }],
+        [8600, () => {
+          launch(230, 340, 'doubleRing', 0, 24);
+          launch(490, 340, 'doubleRing', 1, 24);
+        }],
+        [9600, () => {
+          launch(140, 260, 'willow', 0, 24);
+          launch(360, 220, 'willow', 0, 26);
+          launch(580, 260, 'willow', 0, 24);
+        }],
+        [10600, () => {
+          launch(250, 310, 'doubleRing', 2, 24);
+          launch(470, 310, 'doubleRing', 1, 24);
+          meteors.push({ x: 660, y: 180, vx: -10, vy: 4, life: 1 });
+        }]
+      ];
+
+      function resetShow() {
+        rockets = [];
+        particles = [];
+        meteors = [];
+        firedEvents = new Set();
+        startTime = performance.now();
+        ctx.fillStyle = '#050816';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawOverlays(elapsed) {
+        // 0-3 秒极简电影感倒数 3 · 2 · 1
+        if (elapsed < 3000) {
+          const num = 3 - Math.floor(elapsed / 1000);
+          const local = (elapsed % 1000) / 1000;
+          const alpha = local < 0.2 ? local / 0.2 : (local > 0.78 ? (1 - local) / 0.22 : 1);
+          const scale = 0.92 + local * 0.14;
+
+          ctx.save();
+          ctx.translate(W / 2, H * 0.43);
+          ctx.scale(scale, scale);
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '300 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          ctx.fillStyle = 'rgba(248, 225, 160, 0.85)';
+          ctx.fillText('2026  →  2027', 0, -110);
+
+          ctx.font = '600 170px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+          ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+          ctx.shadowBlur = 34;
+          ctx.fillStyle = '#fffdf7';
+          ctx.fillText(String(num), 0, 10);
+          ctx.restore();
+        }
+
+        // 5.2s 后浮现电影级祝福字幕
+        if (elapsed > 5200) {
+          const a = Math.min(1, (elapsed - 5200) / 1100);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.textAlign = 'center';
+          ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = '#fffbeb';
+          ctx.font = '600 34px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          ctx.fillText('HAPPY NEW YEAR', W / 2, H * 0.75);
+
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = 'rgba(248, 225, 160, 0.9)';
+          ctx.font = '300 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          ctx.fillText('愿 2027，万事胜意，所遇皆温柔', W / 2, H * 0.805);
+          ctx.restore();
+        }
+      }
+
+      function loop(now) {
+        const elapsed = now - startTime;
+
+        // 触发时间轴
+        for (let i = 0; i < TIMELINE.length; i++) {
+          const [t, fn] = TIMELINE[i];
+          if (elapsed >= t && !firedEvents.has(i)) {
+            firedEvents.add(i);
+            fn();
+          }
+        }
+
+        // 循环播放（非录制时）
+        if (elapsed > DURATION + 600 && !isRecording) {
+          resetShow();
+        }
+
+        // 夜空拖尾层
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, 'rgba(5, 8, 22, 0.23)');
+        g.addColorStop(0.68, 'rgba(11, 18, 44, 0.23)');
+        g.addColorStop(1, 'rgba(20, 26, 58, 0.28)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // 星星
+        for (const s of stars) {
+          s.phase += s.speed;
+          const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(241, 245, 249, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 流星
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx; m.y += m.vy; m.life -= 0.022;
+          if (m.life <= 0) { meteors.splice(i, 1); continue; }
+          const mg = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 10, m.y - m.vy * 10);
+          mg.addColorStop(0, `rgba(255, 251, 235, ${m.life})`);
+          mg.addColorStop(1, 'rgba(253, 230, 138, 0)');
+          ctx.strokeStyle = mg;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 10, m.y - m.vy * 10);
+          ctx.stroke();
+        }
+
+        // 火箭
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 9) r.trail.shift();
+          r.x += r.vx; r.y += r.vy; r.frames--;
+          for (let t = 0; t < r.trail.length; t++) {
+            const pt = r.trail[t];
+            const ratio = (t + 1) / r.trail.length;
+            ctx.fillStyle = r.palette[1];
+            ctx.globalAlpha = ratio * 0.78;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, ratio * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          if (r.frames <= 0) {
+            burst(r);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // 粒子
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          if (p.morph) {
+            if (p.hold > 0) {
+              p.x += (p.tx - p.x) * 0.14;
+              p.y += (p.ty - p.y) * 0.14;
+              p.hold--;
+            } else {
+              p.vx += (Math.random() - 0.5) * 0.08;
+              p.vy += p.gravity;
+              p.x += p.vx;
+              p.y += p.vy;
+              p.alpha -= p.decay;
+            }
+          } else {
+            p.vx *= p.drag; p.vy *= p.drag; p.vy += p.gravity;
+            p.x += p.vx; p.y += p.vy; p.alpha -= p.decay;
+          }
+          if (p.alpha <= 0.02) { particles.splice(i, 1); continue; }
+          const flick = p.twinkle ? (0.65 + Math.random() * 0.35) : 1;
+          ctx.globalAlpha = Math.max(0, p.alpha * flick);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+
+        drawOverlays(elapsed);
+        requestAnimationFrame(loop);
+      }
+
+      // 一键录制导出
+      let isRecording = false;
+      recordBtn.addEventListener('click', () => {
+        if (isRecording) return;
+        initAudio();
+        if (typeof MediaRecorder === 'undefined') {
+          statusText.textContent = '当前浏览器不支持内置录制，请点「纯净全屏」直接用系统录屏！';
+          return;
+        }
+        isRecording = true;
+        recordBtn.disabled = true;
+        playBtn.disabled = true;
+        statusText.textContent = '正在录制 14 秒高清竖屏大片（请保持当前页面在前台）…';
+
+        resetShow();
+        const videoStream = canvas.captureStream(60);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (audioDest) tracks.push(...audioDest.stream.getAudioTracks());
+        const combined = new MediaStream(tracks);
+
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const recorder = new MediaRecorder(combined, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `2027-new-year-moments.${ext}`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          isRecording = false;
+          recordBtn.disabled = false;
+          playBtn.disabled = false;
+          statusText.textContent = `录制完成！已自动下载 2027-new-year-moments.${ext}（若需转 MP4 发朋友圈，可用系统或微信直接发/转码）`;
+        };
+
+        recorder.start();
+        setTimeout(() => {
+          if (recorder.state === 'recording') recorder.stop();
+        }, DURATION);
+      });
+
+      playBtn.addEventListener('click', () => {
+        initAudio();
+        resetShow();
+      });
+
+      cleanBtn.addEventListener('click', () => {
+        initAudio();
+        document.body.classList.add('clean-mode');
+        resetShow();
+      });
+
+      canvas.addEventListener('click', () => {
+        if (document.body.classList.contains('clean-mode')) {
+          document.body.classList.remove('clean-mode');
+        }
+      });
+
+      resetShow();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
