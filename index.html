@@ -44,21 +44,30 @@ body{position:fixed;inset:0;font-family:-apple-system,BlinkMacSystemFont,"PingFa
 #countdown .newyear{font-size:0.72em;letter-spacing:4px;font-weight:300;background:linear-gradient(90deg,#ffe2b0,#fff6e4,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,210,150,0.55));padding:4px 0;font-family:Georgia,"Times New Roman",serif;}
 #tagline{margin-top:8px;font-size:12px;letter-spacing:1.6px;color:rgba(250,242,228,0.62);text-shadow:0 1px 8px rgba(0,0,25,0.75);font-weight:300;}
 
-/* ---------- 十二颗月光葡萄 ---------- */
+/* ---------- 月光葡萄串（内联 SVG） ---------- */
 #grapes{position:absolute;inset:0;z-index:18;pointer-events:none;}
-.grape{position:absolute;width:var(--gs,26px);height:var(--gs,26px);appearance:none;-webkit-appearance:none;padding:0;margin:0;border-radius:50%;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.26);color:rgba(255,250,240,0.92);font-family:Georgia,"Times New Roman",serif;font-size:calc(var(--gs,26px) * 0.4);font-weight:400;line-height:1;transform:translate(-50%,-50%);background:radial-gradient(circle at 30% 24%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 15%),radial-gradient(circle at 72% 80%, rgba(255,176,228,0.55) 0%, rgba(255,176,228,0) 48%),radial-gradient(circle at 42% 38%, rgba(206,178,255,0.95) 0%, rgba(140,102,232,0.9) 42%, rgba(82,54,170,0.92) 74%, rgba(38,24,86,0.95) 100%);box-shadow:inset -2px -3px 6px rgba(22,10,64,0.55),inset 2px 2px 5px rgba(255,255,255,0.32),0 0 10px rgba(186,150,255,0.42),0 2px 6px rgba(5,5,30,0.5);transition:transform .45s cubic-bezier(.3,.9,.4,1.2),background .45s ease,box-shadow .45s ease,border-color .45s ease;touch-action:manipulation;outline:none;}
-.grape::before{content:"";position:absolute;left:17%;top:11%;width:36%;height:36%;border-radius:50%;border-top:1.6px solid rgba(255,255,255,0.82);border-left:1.6px solid rgba(255,255,255,0.10);transform:rotate(-38deg);pointer-events:none;}
-.grape::after{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;box-shadow:0 0 14px 3px rgba(214,186,255,0.42);opacity:0;transition:opacity .4s ease;}
-.grape.next::after{animation:halo 2.6s ease-in-out infinite;}
-@keyframes halo{0%,100%{opacity:0.25;transform:scale(0.86);}50%{opacity:0.95;transform:scale(1.14);}}
-.grape .num{position:relative;z-index:1;text-shadow:0 1px 2px rgba(30,15,80,0.6);pointer-events:none;}
-.grape .star{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--gs,26px) * 0.5);color:#ffe3ac;text-shadow:0 0 10px rgba(255,208,130,0.95),0 0 20px rgba(255,190,110,0.55);font-family:Georgia,serif;line-height:1;pointer-events:none;}
-.grape.eaten{pointer-events:none;background:transparent;border-color:transparent;box-shadow:none;transform:translate(-50%,-50%) scale(0.92);opacity:0.9;}
-.grape.eaten::before{display:none;}
-.grape.eaten::after{display:none;}
-.grape.eaten .num{display:none;}
-.grape.eaten .star{display:block;animation:starTwinkle 2.8s ease-in-out infinite;}
-@keyframes starTwinkle{0%,100%{opacity:0.45;transform:translate(-50%,-50%) scale(0.9);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08);}}
+#grapeSvg{position:absolute;left:0;top:0;width:118px;height:197px;overflow:visible;pointer-events:none;}
+#grapeSvg .grape{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none;}
+#grapeSvg .grape .hit{pointer-events:all;}
+#grapeSvg .grape .fruit,#grapeSvg .grape .pulp,#grapeSvg .grape .shine,#grapeSvg .grape .spec,#grapeSvg .grape .drop,#grapeSvg .grape .drop2{transition:opacity .42s ease;}
+#grapeSvg .grape .halo{opacity:0;transition:opacity .5s ease;transform-box:fill-box;transform-origin:center;pointer-events:none;}
+#grapeSvg .grape.next .halo{animation:grapeHalo 2.8s ease-in-out infinite;}
+@keyframes grapeHalo{0%,100%{opacity:0.25;transform:scale(0.86);}50%{opacity:0.95;transform:scale(1.14);}}
+#grapeSvg .grape .star{opacity:0;font-size:13px;fill:#ffe6b0;text-anchor:middle;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,210,140,0.9));transform-box:fill-box;transform-origin:center;transition:opacity .4s ease;}
+#grapeSvg .grape.eaten{pointer-events:none;cursor:default;}
+#grapeSvg .grape.eaten .hit{pointer-events:none;}
+#grapeSvg .grape.eaten .fruit,#grapeSvg .grape.eaten .pulp,#grapeSvg .grape.eaten .shine,#grapeSvg .grape.eaten .spec,#grapeSvg .grape.eaten .drop,#grapeSvg .grape.eaten .drop2,#grapeSvg .grape.eaten .halo{opacity:0;animation:none;}
+#grapeSvg .grape.eaten .star{opacity:1;animation:grapeStar 2.8s ease-in-out infinite;}
+@keyframes grapeStar{0%,100%{opacity:0.45;transform:scale(0.9);}50%{opacity:1;transform:scale(1.1);}}
+#grapeSvg .stem{fill:none;stroke:#8a7352;stroke-width:1.5;stroke-linecap:round;opacity:0.85;pointer-events:none;}
+#grapeSvg .tendril{opacity:0.85;pointer-events:none;}
+
+/* ---------- 隐藏彩蛋：奶茶杯气泡 / 双鱼座浮字 ---------- */
+.cup-bubble{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;font-size:16px;letter-spacing:1.6px;line-height:1.55;color:#fff1d8;text-align:center;text-shadow:0 0 10px rgba(255,214,150,0.9),0 0 24px rgba(255,190,120,0.5),0 2px 8px rgba(0,0,20,0.6);animation:cupBubble 3.9s ease both;width:max-content;max-width:86vw;overflow-wrap:anywhere;text-wrap:balance;z-index:2;}
+@keyframes cupBubble{0%{opacity:0;transform:translate(-50%,-78%) scale(0.92);filter:blur(3px);}10%{opacity:1;transform:translate(-50%,-100%) scale(1);filter:blur(0);}72%{opacity:1;transform:translate(-50%,-108%) scale(1);}100%{opacity:0;transform:translate(-50%,-150%) scale(1);}}
+.pisces-text{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;font-size:17px;letter-spacing:2px;line-height:1.5;color:#fff2da;text-align:center;text-shadow:0 0 12px rgba(255,214,150,0.9),0 0 26px rgba(190,160,255,0.6),0 2px 10px rgba(0,0,30,0.6);width:max-content;max-width:88vw;overflow-wrap:anywhere;text-wrap:balance;animation:piscesText 4.8s ease both;z-index:2;}
+.pisces-text .nw{white-space:nowrap;}
+@keyframes piscesText{0%{opacity:0;transform:translate(-50%,-30%) scale(0.94);filter:blur(3px);}10%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0);}78%{opacity:1;transform:translate(-50%,-54%) scale(1);}100%{opacity:0;transform:translate(-50%,-90%) scale(1);}}
 
 /* ---------- 祝福浮字 / 小猫气泡 ---------- */
 #blessings{position:absolute;inset:0;z-index:17;pointer-events:none;overflow:hidden;}
@@ -133,7 +142,72 @@ body{position:fixed;inset:0;font-family:-apple-system,BlinkMacSystemFont,"PingFa
     <div id="tagline">听说跨年吃 12 颗葡萄，12 个愿望都能实现</div>
   </div>
 
-  <div id="grapes"></div>
+  <div id="grapes">
+    <svg id="grapeSvg" viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg" aria-label="月光葡萄串">
+      <defs>
+        <radialGradient id="gGrape" cx="34%" cy="28%" r="82%">
+          <stop offset="0%" stop-color="#f6ecff"/>
+          <stop offset="16%" stop-color="#d9c2ff"/>
+          <stop offset="42%" stop-color="#a47df0"/>
+          <stop offset="70%" stop-color="#6c49cc"/>
+          <stop offset="100%" stop-color="#3a2594"/>
+        </radialGradient>
+        <radialGradient id="gPulp" cx="56%" cy="62%" r="58%">
+          <stop offset="0%" stop-color="#ffd0f2" stop-opacity="0.62"/>
+          <stop offset="55%" stop-color="#ffb6e8" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ffb6e8" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gShine" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="60%" stop-color="#ffffff" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e9dcff" stop-opacity="0.55"/>
+          <stop offset="55%" stop-color="#c9b2ff" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#b89cff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gStroke" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
+          <stop offset="45%" stop-color="#d9c4ff" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#2e1d78" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#d8f7e4" stop-opacity="0.88"/>
+          <stop offset="55%" stop-color="#86d3ad" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#3f8f76" stop-opacity="0.62"/>
+        </linearGradient>
+        <radialGradient id="gDrop" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="55%" stop-color="#e6d8ff" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#b79cff" stop-opacity="0.05"/>
+        </radialGradient>
+        <linearGradient id="gVine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#4b3a26"/>
+          <stop offset="45%" stop-color="#8b7048"/>
+          <stop offset="100%" stop-color="#5a452e"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="108" cy="176" rx="98" ry="126" fill="url(#gHalo)" opacity="0.36"/>
+      <path class="vine" d="M132 -8 C120 20 138 44 126 72 C116 96 132 118 124 148 C120 162 112 172 104 182" fill="none" stroke="url(#gVine)" stroke-width="3.4" stroke-linecap="round"/>
+      <path class="vine-hi" d="M130 -6 C119 20 136 44 124 72 C114 96 130 118 122 148" fill="none" stroke="rgba(214,190,150,0.45)" stroke-width="0.9" stroke-linecap="round"/>
+      <path class="tendril" d="M126 30 C142 22 154 32 148 42 C143 50 132 44 137 36 C140 31 146 34 144 39" fill="none" stroke="#8b7048" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="tendril" d="M120 106 C100 98 88 106 92 116 C96 124 106 118 100 112" fill="none" stroke="#8b7048" stroke-width="1.4" stroke-linecap="round"/>
+      <path class="tendril" d="M128 162 C140 156 150 162 147 171 C144 178 135 173 139 167" fill="none" stroke="#8b7048" stroke-width="1.3" stroke-linecap="round"/>
+      <g class="leaf" opacity="0.92">
+        <path d="M130 78 C140 62 160 58 172 66 C164 82 146 88 130 78 Z" fill="url(#gLeaf)"/>
+        <path d="M132 77 C144 74 156 70 168 66" fill="none" stroke="rgba(230,255,240,0.6)" stroke-width="1"/>
+        <path d="M142 76 L150 68 M150 74 L158 67 M156 71 L163 67" fill="none" stroke="rgba(230,255,240,0.35)" stroke-width="0.7"/>
+      </g>
+      <g class="leaf" opacity="0.82">
+        <path d="M124 52 C112 38 92 36 78 46 C92 60 112 60 124 52 Z" fill="url(#gLeaf)"/>
+        <path d="M122 52 C110 50 98 48 84 46" fill="none" stroke="rgba(230,255,240,0.55)" stroke-width="0.9"/>
+        <path d="M108 50 L102 44 M98 48 L92 42" fill="none" stroke="rgba(230,255,240,0.35)" stroke-width="0.7"/>
+      </g>
+      <g id="grapeStems"></g>
+      <g id="grapeItems"></g>
+    </svg>
+  </div>
   <div id="blessings"></div>
   <div id="bubbles"></div>
 
@@ -205,7 +279,7 @@ var state={
 var IW=9, IH=16;                       // 主场景底图设计比例 9:16
 var vw=0, vh=0, dpr=1, unit=1;
 var scene={x:0,y:0,w:0,h:0};
-var horizonY=0, reflBottom=0, catPos={x:0,y:0}, catRadius=0, cupPos={x:0,y:0};
+var horizonY=0, reflBottom=0, catPos={x:0,y:0}, catRadius=0, cupPos={x:0,y:0}, cupRadius=0;
 var safeZone={x0:0,y0:0,x1:0,y1:0};
 var heroMinY=120;
 
@@ -234,6 +308,7 @@ function resize(){
   catPos=mapScenePoint(0.33,0.75);
   catRadius=vw*0.11;
   cupPos=mapScenePoint(0.755,0.755);
+  cupRadius=vw*0.11;
   var a=mapScenePoint(0.12,0.12), b=mapScenePoint(0.88,0.46);
   safeZone={x0:a.x, y0:a.y, x1:b.x, y1:b.y};
   var heroEl=document.getElementById('hero');
@@ -830,6 +905,8 @@ function update(dt){
   updateTextFx(dt);
   updateOrbs(dt);
   updateSteam(dt);
+  updateCupFx(dt);
+  if(pisces.t>=0){ pisces.t+=dt; if(pisces.t>=PISCES_DUR) pisces.t=-1; }
 
   flash*=Math.exp(-dt*6.5);
   if(flash<0.001) flash=0;
@@ -1153,10 +1230,12 @@ function render(){
   ctx.lineCap='round';
   drawMeteors();
   drawSteam();
+  drawCupFx();
   drawRockets();
   drawOrbs();
   drawParticles();
   drawTextFx();
+  drawPisces();
   drawReflections();
   if(flash>0.01) drawFlash();
   ctx.globalCompositeOperation='source-over';
@@ -1166,37 +1245,92 @@ function render(){
 /* ================================================================
  *  8. 十二颗月光葡萄 & 游戏流程
  * ================================================================ */
-var grapeEls=[], grapePos=[], steamAcc=0;
+var grapeEls=[], steamAcc=0;
+var SVG_NS='http://www.w3.org/2000/svg';
+/* 12 颗葡萄在一串里的位置：倒三角、错落饱满（viewBox 180x300） */
+var GRAPE_DEFS=[
+  {x:72, y:112, r:-16, rx:17,   ry:22},
+  {x:106,y:104, r:4,   rx:18,   ry:23},
+  {x:140,y:114, r:18,  rx:17,   ry:22},
+  {x:58, y:154, r:-20, rx:18,   ry:23},
+  {x:92, y:148, r:-2,  rx:18.5, ry:24},
+  {x:126,y:150, r:10,  rx:18,   ry:23},
+  {x:156,y:160, r:24,  rx:16,   ry:21},
+  {x:76, y:198, r:-14, rx:18,   ry:23},
+  {x:110,y:194, r:6,   rx:18.5, ry:24},
+  {x:142,y:202, r:20,  rx:17,   ry:22},
+  {x:94, y:240, r:-8,  rx:18,   ry:23},
+  {x:124,y:244, r:12,  rx:17,   ry:22}
+];
 
 function createGrapes(){
-  for(var i=0;i<12;i++){
+  var items=document.getElementById('grapeItems');
+  var stems=document.getElementById('grapeStems');
+  if(!items) return;
+  items.innerHTML='';
+  if(stems) stems.innerHTML='';
+  grapeEls.length=0;
+  for(var i=0;i<GRAPE_DEFS.length;i++){
     (function(idx){
-      var b=document.createElement('button');
-      b.type='button';
-      b.className='grape'+(idx===0?' next':'');
-      b.setAttribute('aria-label','吃下第'+(idx+1)+'颗月光葡萄');
-      b.innerHTML='<span class="num">'+(idx+1)+'</span><span class="star">✦</span>';
-      b.addEventListener('click',function(e){ e.stopPropagation(); eatGrape(idx); });
-      grapesWrap.appendChild(b);
-      grapeEls.push(b); grapePos.push({x:0,y:0});
+      var d=GRAPE_DEFS[idx];
+      if(stems){
+        var p=document.createElementNS(SVG_NS,'path');
+        var ax=124, ay=Math.max(20, d.y-30);
+        p.setAttribute('d','M'+ax+' '+ay+' Q '+((ax+d.x)/2).toFixed(1)+' '+(d.y-34)+' '+d.x+' '+(d.y-d.ry+2));
+        p.setAttribute('class','stem');
+        stems.appendChild(p);
+      }
+      var g=document.createElementNS(SVG_NS,'g');
+      g.setAttribute('class','grape'+(idx===0?' next':''));
+      g.setAttribute('data-i',idx);
+      g.setAttribute('role','button');
+      g.setAttribute('tabindex','0');
+      g.setAttribute('aria-label','摘下一颗月光葡萄');
+      g.setAttribute('transform','translate('+d.x+' '+d.y+') rotate('+d.r+')');
+      var hx=(-d.rx*0.36).toFixed(1), hy=(-d.ry*0.40).toFixed(1);
+      var sx=(-d.rx*0.40).toFixed(1), sy=(-d.ry*0.44).toFixed(1);
+      g.innerHTML=
+        '<ellipse class="halo" rx="26" ry="31" fill="url(#gHalo)"/>'+
+        '<ellipse class="hit" rx="23" ry="27" fill="transparent"/>'+
+        '<ellipse class="fruit" rx="'+d.rx+'" ry="'+d.ry+'" fill="url(#gGrape)" stroke="url(#gStroke)" stroke-width="0.8"/>'+
+        '<ellipse class="pulp" cx="2.4" cy="3" rx="'+(d.rx*0.62).toFixed(1)+'" ry="'+(d.ry*0.62).toFixed(1)+'" fill="url(#gPulp)"/>'+
+        '<ellipse class="shine" cx="'+hx+'" cy="'+hy+'" rx="'+(d.rx*0.30).toFixed(1)+'" ry="'+(d.ry*0.32).toFixed(1)+'" fill="url(#gShine)" transform="rotate(-24 '+hx+' '+hy+')"/>'+
+        '<ellipse class="spec" cx="'+sx+'" cy="'+sy+'" rx="1.9" ry="2.5" fill="#ffffff" opacity="0.92" transform="rotate(-24 '+sx+' '+sy+')"/>'+
+        '<ellipse class="drop" cx="'+(d.rx*0.38).toFixed(1)+'" cy="'+(d.ry*0.32).toFixed(1)+'" rx="3" ry="3.9" fill="url(#gDrop)"/>'+
+        '<ellipse class="drop2" cx="'+(-d.rx*0.05).toFixed(1)+'" cy="'+(d.ry*0.55).toFixed(1)+'" rx="1.7" ry="1.1" fill="rgba(255,255,255,0.42)"/>'+
+        '<text class="star" x="0" y="0" dominant-baseline="central">✦</text>';
+      g.addEventListener('click',function(e){ e.stopPropagation(); eatGrape(idx); });
+      g.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); eatGrape(idx); }
+      });
+      items.appendChild(g);
+      grapeEls.push(g);
     })(i);
   }
 }
 
 function layoutGrapes(){
-  var gs=Math.max(20, Math.min(vw*0.062, 32));
-  document.documentElement.style.setProperty('--gs', gs+'px');
-  var n=12, cy=vh*0.603, amp=vh*0.020;
-  for(var i=0;i<n;i++){
-    var t=i/(n-1);
-    var x=vw*(0.085+0.83*t);
-    var y=cy+amp*Math.cos(Math.PI*(2*t-1));
-    if(grapeEls[i]){
-      grapeEls[i].style.left=x+'px';
-      grapeEls[i].style.top=y+'px';
-    }
-    grapePos[i]={x:x,y:y};
+  var svg=document.getElementById('grapeSvg');
+  if(!svg) return;
+  var w=Math.min(vw*0.30, 128);
+  svg.style.width=w.toFixed(1)+'px';
+  svg.style.height=(w*300/180).toFixed(1)+'px';
+  svg.style.left=(vw-w-Math.max(10,vw*0.035)).toFixed(1)+'px';
+  svg.style.top=Math.max(heroMinY+4, mapScenePoint(0,0.255).y).toFixed(1)+'px';
+}
+
+function grapeCenter(i){
+  var g=grapeEls[i];
+  if(g && g.getBoundingClientRect){
+    var r=g.getBoundingClientRect();
+    if(r.width>0 && r.height>0) return {x:r.left+r.width/2, y:r.top+r.height/2};
   }
+  var svg=document.getElementById('grapeSvg');
+  if(svg){
+    var s=svg.getBoundingClientRect(), d=GRAPE_DEFS[i]||{x:110,y:180};
+    if(s.width>0) return {x:s.left+d.x/180*s.width, y:s.top+d.y/300*s.height};
+  }
+  return {x:vw*0.8, y:vh*0.3};
 }
 
 function updateProgressUI(){
@@ -1215,15 +1349,15 @@ function eatGrape(i){
   ensureAudio();
   if(i<0||i>11) return;
   if(state.eaten[i]||state.overlayOpen) return;
+  var from=grapeCenter(i);
   state.eaten[i]=true;
   state.count++;
   while(state.next<12 && state.eaten[state.next]) state.next++;
-  grapeEls[i].classList.remove('next');
-  grapeEls[i].classList.add('eaten');
-  if(state.next<12) grapeEls[state.next].classList.add('next');
+  var g=grapeEls[i];
+  if(g){ g.classList.remove('next'); g.classList.add('eaten'); }
+  if(state.next<12 && grapeEls[state.next]) grapeEls[state.next].classList.add('next');
   updateProgressUI();
 
-  var from=grapePos[i];
   var zx0=safeZone.x0+unit*22, zx1=safeZone.x1-unit*22;
   var zy0=safeZone.y0+(safeZone.y1-safeZone.y0)*0.16;
   var zy1=safeZone.y0+(safeZone.y1-safeZone.y0)*0.62;
@@ -1318,6 +1452,210 @@ function touchCat(){
     el.style.animationDelay=(i*0.12)+'s';
     bubblesWrap.appendChild(el);
     (function(node){ setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); },2900); })(el);
+  }
+}
+
+/* ================================================================
+ *  8.5 隐藏专属彩蛋：奶茶杯 & 连戳小猫的双鱼座星图
+ * ================================================================ */
+var cupTaps=0, cupBubbleEl=null, cupBubbleTimer=0, cupRipples=[], cupGlow=0;
+var CUP_LINES=[
+  '2027 第一杯热奶茶，敬宁儿，好喝不胖',
+  '新的一年，奶茶自由，天天开心',
+  '听说双鱼座的 2027 会特别顺'
+];
+
+function tapCup(){
+  cupTaps++;
+  var txt=CUP_LINES[(cupTaps-1)%CUP_LINES.length];
+  playChime();
+  // 杯口暖金光晕环
+  cupRipples.push({t:0,dur:1.15,r0:6*unit,r1:58*unit});
+  if(cupRipples.length>4) cupRipples.shift();
+  cupGlow=Math.min(1, cupGlow+0.95);
+  // 额外冒出一小股柔和热气
+  for(var i=0;i<16;i++){
+    if(loadCount()>=MAX_PARTICLES) break;
+    steam.push({
+      x:cupPos.x+rand(-9,9)*unit, y:cupPos.y-6*unit+rand(-3,3)*unit,
+      vx:rand(-0.16,0.16)*unit, vy:-rand(0.55,1.35)*unit,
+      age:0, life:rand(2.2,3.8), sway:rand(0,6.2832),
+      swing:rand(0.25,0.55)*unit, size:rand(14,26)*unit
+    });
+  }
+  // 杯口上方的宋体光感气泡
+  if(cupBubbleEl && cupBubbleEl.parentNode) cupBubbleEl.parentNode.removeChild(cupBubbleEl);
+  clearTimeout(cupBubbleTimer);
+  var el=document.createElement('div');
+  el.className='cup-bubble';
+  el.textContent=txt;
+  bubblesWrap.appendChild(el);
+  el.style.left='0px'; el.style.top='0px'; el.style.visibility='hidden';
+  var maxW=Math.min(vw*0.86, 350);
+  el.style.width='auto'; el.style.maxWidth='none'; el.style.whiteSpace='nowrap';
+  var natW=el.getBoundingClientRect().width;
+  var bw=Math.min(maxW, Math.ceil(natW));
+  el.style.width=bw+'px'; el.style.whiteSpace='normal';
+  el.style.left=clamp(cupPos.x, bw/2+8, vw-bw/2-8)+'px';
+  el.style.top=(cupPos.y-40*unit)+'px';
+  el.style.visibility='visible';
+  cupBubbleEl=el;
+  cupBubbleTimer=setTimeout(function(){
+    if(el.parentNode) el.parentNode.removeChild(el);
+    if(cupBubbleEl===el) cupBubbleEl=null;
+  },3950);
+}
+
+function updateCupFx(dt){
+  for(var i=cupRipples.length-1;i>=0;i--){
+    cupRipples[i].t+=dt;
+    if(cupRipples[i].t>=cupRipples[i].dur) cupRipples.splice(i,1);
+  }
+  cupGlow*=Math.exp(-dt*2.6);
+  if(cupGlow<0.004) cupGlow=0;
+}
+
+function drawCupFx(){
+  var i,r,u,a,rr;
+  if(cupGlow>0.01){
+    var gs=(74+cupGlow*46)*unit;
+    ctx.globalAlpha=Math.min(0.55, cupGlow*0.5);
+    ctx.drawImage(glowGold, cupPos.x-gs/2, cupPos.y-8*unit-gs/2, gs, gs);
+    ctx.globalAlpha=1;
+  }
+  for(i=0;i<cupRipples.length;i++){
+    r=cupRipples[i]; u=r.t/r.dur;
+    if(u>=1) continue;
+    a=Math.sin(Math.min(1,u*1.15)*Math.PI)*(1-u*0.55)*0.6;
+    if(a<=0.005) continue;
+    rr=r.r0+(r.r1-r.r0)*(1-Math.pow(1-u,2.2));
+    ctx.strokeStyle='rgba(255,214,150,'+a.toFixed(3)+')';
+    ctx.lineWidth=(2.2-u*1.4)*unit;
+    ctx.beginPath(); ctx.ellipse(cupPos.x, cupPos.y-4*unit, rr, rr*0.36, 0, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle='rgba(255,240,205,'+(a*0.5).toFixed(3)+')';
+    ctx.lineWidth=0.9*unit;
+    ctx.beginPath(); ctx.ellipse(cupPos.x, cupPos.y-4*unit, rr*0.72, rr*0.26, 0, 0, 6.2832); ctx.stroke();
+  }
+}
+
+/* ---------- 连戳小猫 3 下：双鱼座星图 ---------- */
+var catTaps=[];
+var PISCES_DUR=5.0;
+var pisces={t:-1};
+var PISCES_STARS=[
+  {x:0.035,y:0.62,r:2.2},
+  {x:0.065,y:0.44,r:1.6},
+  {x:0.145,y:0.27,r:1.9},
+  {x:0.255,y:0.21,r:2.6,b:true},
+  {x:0.335,y:0.31,r:1.5},
+  {x:0.365,y:0.48,r:2.0},
+  {x:0.300,y:0.62,r:1.7},
+  {x:0.420,y:0.55,r:2.2},
+  {x:0.560,y:0.46,r:3.0,b:true},
+  {x:0.640,y:0.52,r:1.8},
+  {x:0.705,y:0.36,r:1.5},
+  {x:0.800,y:0.24,r:2.0},
+  {x:0.905,y:0.20,r:2.7,b:true},
+  {x:0.975,y:0.32,r:1.6},
+  {x:0.965,y:0.46,r:2.1},
+  {x:0.885,y:0.58,r:1.7},
+  {x:0.765,y:0.62,r:2.3,b:true}
+];
+var PISCES_LINES=[
+  [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],
+  [5,7],[7,8],
+  [8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,9]
+];
+
+function catTap(){
+  var now=performance.now();
+  catTaps.push(now);
+  while(catTaps.length && now-catTaps[0]>2000) catTaps.shift();
+  touchCat();
+  if(catTaps.length>=3){
+    catTaps.length=0;
+    triggerPisces();
+  }
+}
+
+function triggerPisces(){
+  pisces.t=0;
+  playChime();
+  var cx=vw/2, cy=mapScenePoint(0,0.285).y;
+  var bh=Math.min(vw*0.66,420)*0.42;
+  var el=document.createElement('div');
+  el.className='pisces-text';
+  el.innerHTML='<span class="nw">♓ 双鱼座专属星光已签收</span> <span class="nw">· 宁儿新年顺遂</span>';
+  bubblesWrap.appendChild(el);
+  el.style.left='0px'; el.style.top='0px'; el.style.visibility='hidden';
+  var maxW=Math.min(vw*0.74, 330);
+  el.style.width='auto'; el.style.maxWidth='none'; el.style.whiteSpace='nowrap';
+  var natW=el.getBoundingClientRect().width;
+  var bw=Math.min(maxW, Math.ceil(natW));
+  el.style.width=bw+'px'; el.style.whiteSpace='normal';
+  el.style.left=clamp(cx, bw/2+8, vw-bw/2-8)+'px';
+  var yText=cy+bh/2+Math.max(26,34*unit);
+  var gsvg=document.getElementById('grapeSvg');
+  if(gsvg){
+    var gr=gsvg.getBoundingClientRect();
+    yText=Math.max(yText, gr.top+gr.height*0.9+26);
+  }
+  el.style.top=Math.min(yText, horizonY-46)+'px';
+  el.style.visibility='visible';
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 4850);
+}
+
+function drawPisces(){
+  if(pisces.t<0) return;
+  var t=pisces.t, a;
+  if(t<0.9) a=Math.sin(t/0.9*Math.PI/2);
+  else if(t>3.5) a=Math.max(0,1-(t-3.5)/1.5);
+  else a=1;
+  if(a<=0.01) return;
+  var cx=vw/2, cy=mapScenePoint(0,0.285).y;
+  var bw=Math.min(vw*0.66, 420), bh=bw*0.42;
+  var x0=cx-bw/2, y0=cy-bh/2;
+  var i,s,x,y;
+  // 星云微光
+  var g=ctx.createRadialGradient(cx,cy,0,cx,cy,bw*0.62);
+  g.addColorStop(0,'rgba(185,165,255,'+(0.11*a).toFixed(3)+')');
+  g.addColorStop(0.6,'rgba(140,130,230,'+(0.05*a).toFixed(3)+')');
+  g.addColorStop(1,'rgba(120,110,220,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,bw*0.62,bh*0.78,0,0,6.2832); ctx.fill();
+  // 连线：先一层柔光，再一层细线
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  for(var pass=0;pass<2;pass++){
+    ctx.beginPath();
+    for(i=0;i<PISCES_LINES.length;i++){
+      var A=PISCES_STARS[PISCES_LINES[i][0]], B=PISCES_STARS[PISCES_LINES[i][1]];
+      ctx.moveTo(x0+A.x*bw, y0+A.y*bh);
+      ctx.lineTo(x0+B.x*bw, y0+B.y*bh);
+    }
+    if(pass===0){ ctx.strokeStyle='rgba(255,214,150,'+(0.13*a).toFixed(3)+')'; ctx.lineWidth=4.2*unit; }
+    else { ctx.strokeStyle='rgba(255,230,184,'+(0.5*a).toFixed(3)+')'; ctx.lineWidth=1.0*unit; }
+    ctx.stroke();
+  }
+  // 星点
+  for(i=0;i<PISCES_STARS.length;i++){
+    s=PISCES_STARS[i];
+    x=x0+s.x*bw; y=y0+s.y*bh;
+    var tw=0.72+0.28*Math.sin(t*3.1+s.x*40+s.y*17);
+    var r=s.r*unit*(0.9+0.12*tw);
+    var gs=r*11;
+    ctx.globalAlpha=Math.min(1, a*0.85*tw);
+    ctx.drawImage(glowGold, x-gs/2, y-gs/2, gs, gs);
+    ctx.globalAlpha=1;
+    ctx.fillStyle='rgba(255,247,230,'+(a*Math.min(1,tw+0.1)).toFixed(3)+')';
+    ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
+    if(s.b){
+      var len=r*6.5;
+      ctx.strokeStyle='rgba(255,236,200,'+(a*0.55*tw).toFixed(3)+')';
+      ctx.lineWidth=Math.max(0.7, r*0.32);
+      ctx.beginPath();
+      ctx.moveTo(x-len,y); ctx.lineTo(x+len,y);
+      ctx.moveTo(x,y-len*0.8); ctx.lineTo(x,y+len*0.8);
+      ctx.stroke();
+    }
   }
 }
 
@@ -1696,13 +2034,16 @@ function onPointerDown(e){
   ensureAudio();
   var t=e.target;
   if(t && t.closest){
-    if(t.closest('button')||t.closest('input')||t.closest('#ticketOverlay')||t.closest('#wishDock')) return;
+    if(t.closest('button')||t.closest('input')||t.closest('#ticketOverlay')||t.closest('#wishDock')||t.closest('.grape')) return;
   }
   if(state.overlayOpen) return;
   var x=e.clientX, y=e.clientY;
-  // 小猫热区
+  // 小猫热区（单点喵~气泡；2 秒内连戳 3 下触发双鱼座星图）
   var dx=x-catPos.x, dy=y-catPos.y;
-  if(dx*dx+dy*dy<=catRadius*catRadius){ touchCat(); return; }
+  if(dx*dx+dy*dy<=catRadius*catRadius){ catTap(); return; }
+  // 奶茶杯热区
+  var cdx=x-cupPos.x, cdy=y-cupPos.y;
+  if(cdx*cdx+cdy*cdy<=cupRadius*cupRadius){ tapCup(); return; }
   // 夜空自由放烟花
   var nx=(x-scene.x)/scene.w, ny=(y-scene.y)/scene.h;
   if(ny<0.585 && ny>0.0 && nx>0 && nx<1){
