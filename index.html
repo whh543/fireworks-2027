@@ -149,24 +149,89 @@
       100% { opacity: 0; transform: translate(-50%, -82%) scale(1.04); filter: blur(3px); }
     }
 
-    /* 底部许愿输入框 */
-    .wish-dock {
+    /* 底部 12 颗葡萄仪式区 */
+    .ritual-dock {
       position: fixed;
       left: 50%;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      bottom: max(14px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
       width: min(92vw, 420px);
       z-index: 12;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 6px 6px 14px;
-      border-radius: 999px;
-      background: rgba(12, 18, 38, 0.62);
-      border: 1px solid rgba(248, 225, 160, 0.28);
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 12px 10px;
+      border-radius: 22px;
+      background: rgba(10, 15, 34, 0.62);
+      border: 1px solid rgba(216, 180, 254, 0.24);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.42);
+    }
+    .grape-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(226, 232, 240, 0.72);
+    }
+    .grape-header strong {
+      color: #e9d5ff;
+      font-weight: 500;
+    }
+    .grape-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      justify-items: center;
+      padding: 2px 2px;
+    }
+    .grape-orb {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      background: radial-gradient(circle at 32% 28%, rgba(243, 232, 255, 0.92) 0%, rgba(168, 85, 247, 0.78) 42%, rgba(88, 28, 135, 0.9) 100%);
+      color: #faf5ff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.42), inset 0 -3px 6px rgba(30, 10, 60, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, box-shadow 0.3s ease;
+    }
+    .grape-orb:active {
+      transform: scale(0.86);
+    }
+    .grape-orb.next {
+      border-color: rgba(253, 230, 138, 0.85);
+      animation: grapePulse 2s ease-in-out infinite;
+    }
+    @keyframes grapePulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(192, 132, 252, 0.55), 0 0 0 0 rgba(253, 230, 138, 0.45); }
+      50% { box-shadow: 0 0 20px rgba(253, 230, 138, 0.75), 0 0 0 5px rgba(253, 230, 138, 0); }
+    }
+    .grape-orb.eaten {
+      background: rgba(253, 230, 138, 0.12);
+      border-color: rgba(253, 230, 138, 0.32);
+      color: rgba(253, 230, 138, 0.82);
+      box-shadow: 0 0 10px rgba(253, 230, 138, 0.16);
+      transform: scale(0.88);
+      cursor: default;
+    }
+    .wish-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 4px 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(248, 225, 160, 0.22);
     }
     .wish-input {
       flex: 1;
@@ -175,28 +240,51 @@
       outline: none;
       background: transparent;
       color: #f8fafc;
-      font-size: 14px;
+      font-size: 13px;
       user-select: text;
       -webkit-user-select: text;
     }
     .wish-input::placeholder {
-      color: rgba(203, 213, 225, 0.56);
+      color: rgba(203, 213, 225, 0.54);
     }
     .wish-btn {
       flex-shrink: 0;
       cursor: pointer;
       border: none;
       border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 13px;
+      padding: 8px 14px;
+      font-size: 12px;
       font-weight: 500;
       letter-spacing: 0.04em;
       color: #1e1b18;
       background: linear-gradient(135deg, #fde68a 0%, #f5c97a 100%);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.32);
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
     .wish-btn:active { transform: scale(0.95); }
+    .card-wishes {
+      display: none;
+      margin: 0 auto 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(248, 225, 160, 0.16);
+      text-align: left;
+      max-height: 120px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.75;
+      color: rgba(248, 250, 252, 0.85);
+    }
+    .card-wishes.has-items {
+      display: block;
+    }
+    .card-wishes-title {
+      font-size: 11px;
+      color: rgba(248, 225, 160, 0.78);
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+    }
 
     /* 隐藏祝福卡片弹窗 */
     .card-overlay {
@@ -289,8 +377,8 @@
   <div class="top-bar">
     <div class="pill">✦ 2026 → 2027</div>
     <div class="top-actions">
-      <button id="progressPill" class="icon-btn progress-pill" type="button" title="点亮 5 发烟花解锁彩蛋">
-        ✦ 0 / 5
+      <button id="progressPill" class="icon-btn progress-pill" type="button" title="吃满 12 颗葡萄解锁新年贺卡">
+        🍇 0 / 12
       </button>
       <button id="soundBtn" class="icon-btn" type="button">🔊 音效开</button>
     </div>
@@ -299,30 +387,38 @@
   <div class="center-hud" id="centerHud">
     <div class="hud-label" id="hudLabel">COUNTDOWN TO 2027</div>
     <div class="hud-time" id="hudTime">00:00:00</div>
-    <div class="hud-hint" id="hudHint">轻触夜空放烟花 · 或写下一个 2027 的小愿望</div>
+    <div class="hud-hint" id="hudHint">听说跨年吃 12 颗葡萄，12 个愿望都能实现</div>
   </div>
 
-  <form class="wish-dock" id="wishForm" autocomplete="off">
-    <input
-      id="wishInput"
-      class="wish-input"
-      type="text"
-      maxlength="28"
-      placeholder="写下一个 2027 的小愿望…"
-    />
-    <button class="wish-btn" type="submit">放飞 ✨</button>
-  </form>
+  <div class="ritual-dock">
+    <div class="grape-header">
+      <span id="grapePrompt">轻点一颗葡萄许愿 · 也可直接点击夜空放烟花</span>
+      <strong id="grapeCountText">0 / 12</strong>
+    </div>
+    <div class="grape-grid" id="grapeGrid"></div>
+    <form class="wish-row" id="wishForm" autocomplete="off">
+      <input
+        id="wishInput"
+        class="wish-input"
+        type="text"
+        maxlength="24"
+        placeholder="可选：写下这颗葡萄的愿望，或直接点葡萄…"
+      />
+      <button class="wish-btn" id="wishBtn" type="submit">吃一颗 🍇</button>
+    </form>
+  </div>
 
   <div class="card-overlay" id="cardOverlay">
     <div class="blessing-card">
-      <div class="card-star">✦</div>
-      <div class="card-title">2027 · 新年快乐</div>
+      <div class="card-star">🍇 ✦ 🍇</div>
+      <div class="card-title">2027 · 十二颗葡萄已吃满</div>
       <div class="card-body">
         愿新的一年，风都吹向你喜欢的方向，<br />
-        所有认真许下的小愿望，<br />
+        刚刚许下的 12 个小愿望，<br />
         都能悄悄落进手里。
       </div>
-      <div class="card-sign">—— 跨年夜顺手点亮的一片星空</div>
+      <div class="card-wishes" id="cardWishes"></div>
+      <div class="card-sign">—— 听说跨年吃满 12 颗葡萄，一整年都会很幸运</div>
       <div class="card-actions">
         <button id="replay2027Btn" class="card-btn card-btn-secondary" type="button">再看 2027 烟花</button>
         <button id="closeCardBtn" class="card-btn card-btn-primary" type="button">继续放烟花</button>
@@ -341,20 +437,43 @@
       const soundBtn = document.getElementById('soundBtn');
       const wishForm = document.getElementById('wishForm');
       const wishInput = document.getElementById('wishInput');
+      const wishBtn = document.getElementById('wishBtn');
+      const grapeGrid = document.getElementById('grapeGrid');
+      const grapePrompt = document.getElementById('grapePrompt');
+      const grapeCountText = document.getElementById('grapeCountText');
       const cardOverlay = document.getElementById('cardOverlay');
+      const cardWishes = document.getElementById('cardWishes');
       const closeCardBtn = document.getElementById('closeCardBtn');
       const replay2027Btn = document.getElementById('replay2027Btn');
 
       let W = 0, H = 0;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      // 高级电影感香槟金 + 冰蓝 + 柔粉配色
+      // 高级电影感香槟金 + 冰蓝 + 紫晶星芒 + 玫瑰香槟配色
       const PALETTES = [
         ['#fff7d6', '#fde68a', '#fbbf24', '#f59e0b'], // 香槟金
         ['#f8fafc', '#bfdbfe', '#93c5fd', '#60a5fa'], // 冰雾蓝
-        ['#fff1f2', '#fbcfe8', '#fda4af', '#fde68a'], // 玫瑰香槟
-        ['#f8fafc', '#fde68a', '#c4b5fd', '#93c5fd']  // 星光混合
+        ['#faf5ff', '#e9d5ff', '#c084fc', '#fde68a'], // 紫晶葡萄星光
+        ['#fff1f2', '#fbcfe8', '#fda4af', '#fde68a']  // 玫瑰香槟
       ];
+
+      const MONTH_BLESSINGS = [
+        '一月 · 开年顺遂，万事开门红',
+        '二月 · 春风温柔，好事渐近',
+        '三月 · 春光正好，心情明朗',
+        '四月 · 不负好时光，所行皆坦途',
+        '五月 · 初夏微风，好运常在',
+        '六月 · 半年小满，自在闪耀',
+        '七月 · 盛夏热烈，心想事成',
+        '八月 · 晚风温柔，浪漫不缺席',
+        '九月 · 秋高气爽，收获满满',
+        '十月 · 金秋十月，所愿皆得',
+        '十一月 · 暖意常伴，诸事皆安',
+        '十二月 · 岁末欢喜，圆满收官'
+      ];
+
+      // 12 颗葡萄的温柔上升音阶（Hz）
+      const CHIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
 
       const stars = [];
       const meteors = [];
@@ -363,7 +482,8 @@
 
       let soundOn = true;
       let audioCtx = null;
-      let userShots = 0;
+      const eatenSet = new Set();
+      const customWishes = [];
       let easterUnlocked = false;
       let midnightTriggered = false;
       let lastAuto = 0;
@@ -632,16 +752,95 @@
         }
       }
 
-      function registerUserShot() {
-        if (easterUnlocked) return;
-        userShots++;
-        const shown = Math.min(userShots, 5);
-        progressPill.textContent = `✦ ${shown} / 5`;
-        if (userShots >= 5) {
-          easterUnlocked = true;
-          progressPill.textContent = '✦ 新年贺卡';
+      function playGrapeChime(index) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'triangle';
+        const freq = CHIME_NOTES[index % CHIME_NOTES.length];
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.28);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+
+      function renderCardWishes() {
+        if (customWishes.length === 0) {
+          cardWishes.classList.remove('has-items');
+          cardWishes.innerHTML = '';
+          return;
+        }
+        cardWishes.classList.add('has-items');
+        const rows = customWishes.map(w => `<div>✦ ${w.month}月：${w.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`).join('');
+        cardWishes.innerHTML = `<div class="card-wishes-title">你亲手许下的 2027 愿望：</div>${rows}`;
+      }
+
+      function renderGrapes() {
+        grapeGrid.innerHTML = '';
+        let nextIndex = -1;
+        for (let i = 0; i < 12; i++) {
+          if (!eatenSet.has(i)) { nextIndex = i; break; }
+        }
+        for (let i = 0; i < 12; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const eaten = eatenSet.has(i);
+          btn.className = 'grape-orb' + (eaten ? ' eaten' : '') + (i === nextIndex ? ' next' : '');
+          btn.textContent = eaten ? '✦' : `${i + 1}月`;
+          btn.setAttribute('aria-label', `${i + 1}月葡萄`);
+          btn.addEventListener('click', () => eatGrape(i));
+          grapeGrid.appendChild(btn);
+        }
+        const count = eatenSet.size;
+        grapeCountText.textContent = `${count} / 12`;
+        if (count < 12) {
+          progressPill.textContent = `🍇 ${count} / 12`;
+          grapePrompt.textContent = count === 0
+            ? '轻点一颗葡萄许愿 · 也可直接点击夜空放烟花'
+            : `已吃下第 ${count} 颗葡萄，还差 ${12 - count} 颗 ✨`;
+          wishBtn.textContent = '吃一颗 🍇';
+        } else {
+          progressPill.textContent = '🍇 愿望贺卡';
           progressPill.classList.add('unlocked');
-          trigger2027Finale(true);
+          grapePrompt.textContent = '12 颗跨年葡萄已吃满，2027 好运生效 ✨';
+          wishBtn.textContent = '放飞 ✨';
+        }
+      }
+
+      function eatGrape(index) {
+        ensureAudio();
+        if (eatenSet.has(index)) return;
+
+        const customText = wishInput.value.trim();
+        wishInput.value = '';
+        wishInput.blur();
+
+        eatenSet.add(index);
+        playGrapeChime(eatenSet.size - 1);
+
+        let displayWish = MONTH_BLESSINGS[index];
+        if (customText) {
+          customWishes.push({ month: index + 1, text: customText });
+          displayWish = `${index + 1}月 · ${customText}`;
+        }
+
+        const tx = W * (0.26 + Math.random() * 0.48);
+        const ty = H * (0.22 + Math.random() * 0.16);
+        const palette = index % 2 === 0 ? PALETTES[2] : PALETTES[0];
+        launchRocket(tx, ty, { type: 'willow', palette, wishText: displayWish });
+
+        renderGrapes();
+
+        if (eatenSet.size === 12 && !easterUnlocked) {
+          easterUnlocked = true;
+          renderCardWishes();
+          setTimeout(() => trigger2027Finale(true), 650);
         }
       }
 
@@ -653,7 +852,7 @@
         if (diff <= 0) {
           hudLabel.textContent = 'HAPPY NEW YEAR';
           hudTime.textContent = '2027';
-          hudHint.textContent = '新年快乐 · 轻触夜空继续点亮烟花';
+          hudHint.textContent = '新年快乐 · 吃满 12 颗葡萄许下今年的好运';
           if (!midnightTriggered) {
             midnightTriggered = true;
             trigger2027Finale(false);
@@ -783,12 +982,19 @@
       canvas.addEventListener('pointerdown', (e) => {
         ensureAudio();
         launchRocket(e.clientX, e.clientY);
-        registerUserShot();
       });
 
       wishForm.addEventListener('submit', (e) => {
         e.preventDefault();
         ensureAudio();
+        // 如果还有未吃的葡萄，优先吃掉下一颗葡萄并带上愿望
+        for (let i = 0; i < 12; i++) {
+          if (!eatenSet.has(i)) {
+            eatGrape(i);
+            return;
+          }
+        }
+        // 12 颗都吃完后，仍可继续放飞自由许愿烟花
         const text = wishInput.value.trim();
         if (!text) {
           wishInput.focus();
@@ -797,9 +1003,8 @@
         wishInput.value = '';
         wishInput.blur();
         const tx = W * (0.3 + Math.random() * 0.4);
-        const ty = H * (0.26 + Math.random() * 0.14);
+        const ty = H * (0.24 + Math.random() * 0.14);
         launchRocket(tx, ty, { type: 'willow', palette: PALETTES[0], wishText: text });
-        registerUserShot();
       });
 
       soundBtn.addEventListener('click', () => {
@@ -810,6 +1015,7 @@
 
       progressPill.addEventListener('click', () => {
         if (easterUnlocked) {
+          renderCardWishes();
           cardOverlay.classList.add('show');
         }
       });
@@ -825,9 +1031,10 @@
 
       window.addEventListener('resize', resize);
       resize();
+      renderGrapes();
       updateClock();
       setInterval(updateClock, 1000);
-      setTimeout(() => launchRocket(W * 0.5, H * 0.34, { type: 'willow', palette: PALETTES[0] }), 350);
+      setTimeout(() => launchRocket(W * 0.5, H * 0.32, { type: 'willow', palette: PALETTES[2] }), 350);
       requestAnimationFrame(animate);
     })();
   </script>
