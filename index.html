@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>2027 · 午夜猫与十二颗葡萄</title>
+<link rel="preload" as="image" href="./assets/bg-scene.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#070b22;}
@@ -1840,37 +1841,56 @@ function loadImg(url){
   });
 }
 
+function fetchBlobImg(url){
+  return fetch(url).then(function(resp){
+    if(!resp.ok) throw new Error('status '+resp.status);
+    return resp.blob();
+  }).then(function(blob){
+    return loadImg(URL.createObjectURL(blob));
+  });
+}
+
 function loadTicketAsset(){
-  var url='./assets/ticket-bg.jpg';
-  try{
-    fetch(url).then(function(resp){
-      if(!resp.ok) throw new Error('status '+resp.status);
-      return resp.blob();
-    }).then(function(blob){
-      return loadImg(URL.createObjectURL(blob));
-    }).then(function(im){
+  // 主图就绪后才来取票根底图：优先 fetch+blob(webp)，同源不污染画布；失败依次回退 jpg(fetch) → jpg(普通加载)
+  fetchBlobImg('./assets/ticket-bg.webp').then(function(im){
+    ticketImg=im;
+  }).catch(function(){
+    return fetchBlobImg('./assets/ticket-bg.jpg').then(function(im){
       ticketImg=im;
-    }).catch(function(){
-      // 回退：直接按普通图片加载（file:// 下可能污染画布，合成时会自动降级）
-      loadImg(url).then(function(im){ ticketImg=im; }).catch(function(){ ticketImg=null; });
     });
-  }catch(e){
-    loadImg(url).then(function(im){ ticketImg=im; }).catch(function(){ ticketImg=null; });
-  }
+  }).catch(function(){
+    // file:// 等 fetch 不可用的环境：按普通图片加载（若污染画布，合成时会自动降级为程序化底纹）
+    return loadImg('./assets/ticket-bg.jpg').then(function(im){ ticketImg=im; });
+  }).catch(function(){
+    ticketImg=null;
+  });
 }
 
 function loadBgAsset(){
-  var url='./assets/bg-scene.jpg';
+  // 主场景底图：优先 WebP（<head> 里已 preload），失败回退渐进式 JPEG，再失败用程序化夜景
+  var webp='./assets/bg-scene.webp', jpg='./assets/bg-scene.jpg';
+  var done=false;
+  function ok(url){
+    if(done) return; done=true;
+    bgLayer.style.backgroundImage='url("'+url+'")';
+    bgLayer.classList.add('ready');
+    fallbackCv.classList.remove('show');
+    loadTicketAsset();            // 错峰：主图 onload 之后才去拉票根底图，初始带宽全给主画面
+  }
+  function fail(){
+    if(done) return; done=true;
+    onBgFail();
+    loadTicketAsset();            // 主图彻底失败也继续，票根单独加载
+  }
   var im=new Image();
-  im.onload=function(){
-    if(im.naturalWidth>0){
-      bgLayer.style.backgroundImage='url("'+url+'")';
-      bgLayer.classList.add('ready');
-      fallbackCv.classList.remove('show');
-    }else{ onBgFail(); }
+  im.onload=function(){ if(im.naturalWidth>0) ok(webp); else fail(); };
+  im.onerror=function(){
+    var im2=new Image();
+    im2.onload=function(){ if(im2.naturalWidth>0) ok(jpg); else fail(); };
+    im2.onerror=fail;
+    im2.src=jpg;
   };
-  im.onerror=onBgFail;
-  im.src=url;
+  im.src=webp;
 }
 function onBgFail(){
   bgLayer.classList.remove('ready');
@@ -2212,7 +2232,6 @@ function init(){
   tickCountdown();
   setInterval(tickCountdown,500);
   loadBgAsset();
-  loadTicketAsset();
   soundBtn.classList.remove('off');
   lastT=performance.now();
   requestAnimationFrame(frame);
