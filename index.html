@@ -906,6 +906,7 @@ function update(dt){
   updateOrbs(dt);
   updateSteam(dt);
   updateCupFx(dt);
+  updateHints(dt);
   if(pisces.t>=0){ pisces.t+=dt; if(pisces.t>=PISCES_DUR) pisces.t=-1; }
 
   flash*=Math.exp(-dt*6.5);
@@ -1236,6 +1237,7 @@ function render(){
   drawParticles();
   drawTextFx();
   drawPisces();
+  drawHints();
   drawReflections();
   if(flash>0.01) drawFlash();
   ctx.globalCompositeOperation='source-over';
@@ -1460,13 +1462,18 @@ function touchCat(){
  * ================================================================ */
 var cupTaps=0, cupBubbleEl=null, cupBubbleTimer=0, cupRipples=[], cupGlow=0;
 var CUP_LINES=[
-  '2027 第一杯热奶茶，敬宁儿，好喝不胖',
-  '新的一年，奶茶自由，天天开心',
-  '听说双鱼座的 2027 会特别顺'
+  '夜里风凉，先喝口热奶茶暖暖手',
+  '听说双鱼座的 2027 会特别顺',
+  '2027 第一杯热奶茶，敬宁儿，好喝不胖'
 ];
+/* 极轻微光呼吸星芒：未触发过终极彩蛋时循环引导，触发过一次后自动停 */
+var cupGuideDone=false, catGuideDone=false;
+var hintCat={wait:1.8, t:-1, dur:2.4, x:0, y:0, seed:0};
+var hintCup={wait:3.4, t:-1, dur:2.4, x:0, y:0, seed:0};
 
 function tapCup(){
   cupTaps++;
+  if(cupTaps>=3) cupGuideDone=true;
   var txt=CUP_LINES[(cupTaps-1)%CUP_LINES.length];
   playChime();
   // 杯口暖金光晕环
@@ -1538,8 +1545,8 @@ function drawCupFx(){
   }
 }
 
-/* ---------- 连戳小猫 3 下：双鱼座星图 ---------- */
-var catTaps=[];
+/* ---------- 累计点小猫 3 下（不限时）：双鱼座星图 ---------- */
+var catTapCount=0;
 var PISCES_DUR=5.0;
 var pisces={t:-1};
 var PISCES_STARS=[
@@ -1568,12 +1575,11 @@ var PISCES_LINES=[
 ];
 
 function catTap(){
-  var now=performance.now();
-  catTaps.push(now);
-  while(catTaps.length && now-catTaps[0]>2000) catTaps.shift();
+  catTapCount++;
   touchCat();
-  if(catTaps.length>=3){
-    catTaps.length=0;
+  // 每累计满 3 次触发一次星图；前 1、2 次只给喵~/♪ 气泡，不剧透
+  if(catTapCount%3===0){
+    if(catTapCount>=3) catGuideDone=true;
     triggerPisces();
   }
 }
@@ -1657,6 +1663,82 @@ function drawPisces(){
       ctx.stroke();
     }
   }
+}
+
+/* ---------- 极轻微光呼吸星芒引导（无任何文字提示） ---------- */
+function updateHints(dt){
+  if(!catGuideDone){
+    if(hintCat.t>=0){
+      hintCat.t+=dt;
+      if(hintCat.t>=hintCat.dur) hintCat.t=-1;
+    }else{
+      hintCat.wait-=dt;
+      if(hintCat.wait<=0){
+        hintCat.t=0;
+        hintCat.wait=rand(4.0,5.0);
+        var hp=mapScenePoint(0.33,0.648);
+        hintCat.x=hp.x+rand(-14,16)*unit;
+        hintCat.y=hp.y+rand(-8,6)*unit;
+        hintCat.seed=Math.random()*6.2832;
+      }
+    }
+  }else{
+    hintCat.t=-1;
+  }
+  if(!cupGuideDone){
+    if(hintCup.t>=0){
+      hintCup.t+=dt;
+      if(hintCup.t>=hintCup.dur) hintCup.t=-1;
+    }else{
+      hintCup.wait-=dt;
+      if(hintCup.wait<=0){
+        hintCup.t=0;
+        hintCup.wait=rand(4.0,5.0);
+        hintCup.x=cupPos.x+rand(-10,12)*unit;
+        hintCup.y=cupPos.y-rand(52,72)*unit;
+        hintCup.seed=Math.random()*6.2832;
+      }
+    }
+  }else{
+    hintCup.t=-1;
+  }
+}
+
+function drawHintStar(h){
+  if(h.t<0) return;
+  var u=h.t/h.dur;
+  if(u>=1) return;
+  // 慢慢亮起、轻轻呼吸、再慢慢消散
+  var a=Math.pow(Math.sin(Math.PI*u),1.1);
+  a*=0.80+0.20*Math.sin(u*Math.PI*3+h.seed);
+  if(a<=0.012) return;
+  var r=(3.5+0.7*Math.sin(u*Math.PI))*unit;
+  var gs=r*12;
+  ctx.globalAlpha=Math.min(0.7,a*0.58);
+  ctx.drawImage(glowGold, h.x-gs/2, h.y-gs/2, gs, gs);
+  ctx.globalAlpha=1;
+  // 四芒小星 ✦
+  ctx.fillStyle='rgba(255,236,196,'+Math.min(1,a).toFixed(3)+')';
+  ctx.beginPath();
+  ctx.moveTo(h.x, h.y-r*2.4);
+  ctx.quadraticCurveTo(h.x+r*0.24, h.y-r*0.24, h.x+r*2.4, h.y);
+  ctx.quadraticCurveTo(h.x+r*0.24, h.y+r*0.24, h.x, h.y+r*2.4);
+  ctx.quadraticCurveTo(h.x-r*0.24, h.y+r*0.24, h.x-r*2.4, h.y);
+  ctx.quadraticCurveTo(h.x-r*0.24, h.y-r*0.24, h.x, h.y-r*2.4);
+  ctx.closePath(); ctx.fill();
+  // 一粒更小的伴星，随呼吸微微绕动
+  var a2=Math.pow(Math.sin(Math.PI*u),1.6)*0.6;
+  if(a2>0.02){
+    var ox=r*3.2*Math.cos(u*2.1+h.seed);
+    var oy=r*2.4*Math.sin(u*2.1+h.seed)-r*1.4;
+    ctx.fillStyle='rgba(255,240,210,'+a2.toFixed(3)+')';
+    ctx.beginPath(); ctx.arc(h.x+ox, h.y+oy, r*0.32, 0, 6.2832); ctx.fill();
+  }
+}
+
+function drawHints(){
+  drawHintStar(hintCat);
+  drawHintStar(hintCup);
 }
 
 /* ================================================================
